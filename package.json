@@ -1,0 +1,15 @@
+{
+  "name": "onetwist",
+  "version": "0.1.0",
+  "description": "Ask any AI for a balloon animal, and get the twists in order.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ravi Subedi",
+  "bin": { "onetwist": "bin/onetwist.mjs" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "src", "examples", "skills", "onetwist.html"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/path.test.mjs test/figure.test.mjs test/tools.test.mjs"
+  }
+}

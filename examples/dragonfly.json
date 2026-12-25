@@ -1,0 +1,28 @@
+{
+  "name": "Dragonfly, parked badly",
+  "line": "Took up two lily pads and left no note.",
+  "balloons": ["#0fa89a"],
+  "joints": {
+    "mouth": [0, -13, 8],
+    "head": [0, -8.5, 8.5],
+    "back": [0, 0, 8],
+    "tail tip": [0, 28, 10]
+  },
+  "bubbles": [
+    { "name": "mouth", "from": "mouth", "to": "head", "cm": 4 },
+    { "name": "left eye", "from": "head", "to": "head", "cm": 3, "middle": [-2.5, -9, 11] },
+    { "name": "right eye", "from": "head", "to": "head", "cm": 3, "middle": [2.5, -9, 11] },
+    { "name": "chest", "from": "head", "to": "back", "cm": 8 },
+    { "name": "left front wing", "from": "back", "to": "back", "cm": 15, "middle": [-7, -3, 10], "turn": 90 },
+    { "name": "right front wing", "from": "back", "to": "back", "cm": 15, "middle": [7, -3, 10], "turn": 90 },
+    { "name": "left back wing", "from": "back", "to": "back", "cm": 12, "middle": [-6, 4, 10], "turn": 90 },
+    { "name": "right back wing", "from": "back", "to": "back", "cm": 12, "middle": [6, 4, 10], "turn": 90 },
+    { "name": "tail", "from": "back", "to": "tail tip", "cm": 26 }
+  ],
+  "face": [
+    { "draw": "eye", "on": "left eye", "along": 0.5, "side": [-0.4, -1, 0.5], "size": 0.9 },
+    { "draw": "eye", "on": "right eye", "along": 0.5, "side": [0.4, -1, 0.5], "size": 0.9 },
+    { "draw": "smile", "on": "mouth", "along": 0.45, "side": [-0.5, -0.7, -0.1], "size": 1.5 }
+  ],
+  "view": [-0.75, -0.8, 0.9]
+}

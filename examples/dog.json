@@ -1,0 +1,33 @@
+{
+  "name": "The dog. Yes, that one",
+  "line": "Has never barked. Squeaks at the postman.",
+  "balloons": ["#e8173a"],
+  "stands": true,
+  "joints": {
+    "nose tip": [0, -17, 19],
+    "head": [0, -11, 20],
+    "ear tips": [0, -8, 28],
+    "shoulders": [0, -6, 14],
+    "front paws": [0, -8, 3],
+    "hips": [0, 7, 14],
+    "back paws": [0, 9, 3],
+    "tail tip": [0, 14, 23]
+  },
+  "bubbles": [
+    { "name": "nose", "from": "nose tip", "to": "head", "cm": 6 },
+    { "name": "left ear", "from": "head", "to": "ear tips", "cm": 8 },
+    { "name": "right ear", "from": "ear tips", "to": "head", "cm": 8 },
+    { "name": "neck", "from": "head", "to": "shoulders", "cm": 7 },
+    { "name": "left front leg", "from": "shoulders", "to": "front paws", "cm": 10 },
+    { "name": "right front leg", "from": "front paws", "to": "shoulders", "cm": 10 },
+    { "name": "belly", "from": "shoulders", "to": "hips", "cm": 12 },
+    { "name": "left back leg", "from": "hips", "to": "back paws", "cm": 10 },
+    { "name": "right back leg", "from": "back paws", "to": "hips", "cm": 10 },
+    { "name": "tail", "from": "hips", "to": "tail tip", "cm": 11 }
+  ],
+  "face": [
+    { "draw": "eye", "on": "nose", "along": 0.62, "side": [-1, -0.25, 0.8], "size": 1 },
+    { "draw": "eye", "on": "nose", "along": 0.62, "side": [1, -0.25, 0.8], "size": 1 },
+    { "draw": "nose", "on": "nose", "along": 0.1, "side": [0, -0.6, 1], "size": 1.4 }
+  ]
+}

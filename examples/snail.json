@@ -1,0 +1,27 @@
+{
+  "name": "Snail, running late",
+  "line": "Left on Tuesday. Expected by spring.",
+  "balloons": ["#7ac231"],
+  "stands": true,
+  "joints": {
+    "nose": [0, -18, 11],
+    "head": [0, -13.5, 11],
+    "shoulders": [0, -5, 3],
+    "tail tip": [0, 12, 2.5]
+  },
+  "bubbles": [
+    { "name": "nose", "from": "nose", "to": "head", "cm": 4 },
+    { "name": "left eye", "from": "head", "to": "head", "cm": 4, "middle": [-2, -12.5, 15] },
+    { "name": "right eye", "from": "head", "to": "head", "cm": 4, "middle": [2, -12.5, 15] },
+    { "name": "neck", "from": "head", "to": "shoulders", "cm": 12 },
+    { "name": "shell", "from": "shoulders", "to": "shoulders", "cm": 28, "middle": [0, 2, 10] },
+    { "name": "left foot", "from": "shoulders", "to": "tail tip", "cm": 18 },
+    { "name": "right foot", "from": "tail tip", "to": "shoulders", "cm": 18 }
+  ],
+  "face": [
+    { "draw": "eye", "on": "left eye", "along": 0.5, "side": [-1, -0.35, 0.65], "size": 0.95 },
+    { "draw": "eye", "on": "right eye", "along": 0.5, "side": [-1, -0.55, 0.75], "size": 0.95 },
+    { "draw": "smile", "on": "nose", "along": 0.45, "side": [-0.7, -0.6, -0.1], "size": 1.5 }
+  ],
+  "view": [-1, -0.6, 0.3]
+}

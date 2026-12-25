@@ -1,0 +1,20 @@
+{
+  "name": "Sword for a very small knight",
+  "line": "Undefeated. Mostly against curtains.",
+  "balloons": ["#1f86e0"],
+  "joints": {
+    "pommel": [0, 0, 0],
+    "guard": [0, 0, 10],
+    "point": [0, 0, 62]
+  },
+  "bubbles": [
+    { "name": "handle", "from": "pommel", "to": "guard", "cm": 10 },
+    { "name": "left guard", "from": "guard", "to": "guard", "cm": 16, "middle": [-5, 0, 10.5] },
+    { "name": "right guard", "from": "guard", "to": "guard", "cm": 16, "middle": [5, 0, 10.5] },
+    { "name": "blade", "from": "guard", "to": "point", "cm": 52 }
+  ],
+  "view": [-0.35, -1, 0.15],
+  "face": [
+
+  ]
+}

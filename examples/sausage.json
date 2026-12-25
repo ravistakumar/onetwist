@@ -1,0 +1,33 @@
+{
+  "name": "Sausage dog, final length",
+  "line": "The front is home. The back is still at the park.",
+  "balloons": ["#f2711c"],
+  "stands": true,
+  "joints": {
+    "nose tip": [0, -26, 13],
+    "head": [0, -21, 14],
+    "ear tips": [0, -19, 8],
+    "shoulders": [0, -18, 9],
+    "front paws": [0, -19, 3],
+    "hips": [0, 18, 9],
+    "back paws": [0, 19, 3],
+    "tail tip": [0, 22, 15]
+  },
+  "bubbles": [
+    { "name": "nose", "from": "nose tip", "to": "head", "cm": 5 },
+    { "name": "left ear", "from": "head", "to": "ear tips", "cm": 6 },
+    { "name": "right ear", "from": "ear tips", "to": "head", "cm": 6 },
+    { "name": "neck", "from": "head", "to": "shoulders", "cm": 5 },
+    { "name": "left front leg", "from": "shoulders", "to": "front paws", "cm": 6.5 },
+    { "name": "right front leg", "from": "front paws", "to": "shoulders", "cm": 6.5 },
+    { "name": "belly", "from": "shoulders", "to": "hips", "cm": 33 },
+    { "name": "left back leg", "from": "hips", "to": "back paws", "cm": 6.5 },
+    { "name": "right back leg", "from": "back paws", "to": "hips", "cm": 6.5 },
+    { "name": "tail", "from": "hips", "to": "tail tip", "cm": 7 }
+  ],
+  "face": [
+    { "draw": "eye", "on": "nose", "along": 0.62, "side": [-1, -0.25, 0.8], "size": 1 },
+    { "draw": "eye", "on": "nose", "along": 0.62, "side": [1, -0.25, 0.8], "size": 1 },
+    { "draw": "nose", "on": "nose", "along": 0.1, "side": [0, -0.6, 1], "size": 1.4 }
+  ]
+}

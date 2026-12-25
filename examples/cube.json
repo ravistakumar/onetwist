@@ -1,0 +1,31 @@
+{
+  "name": "Box with nothing in it",
+  "line": "The perfect present for someone who has everything.",
+  "balloons": ["#e8173a", "#ffb300", "#1fa35a", "#1f86e0"],
+  "stands": true,
+  "joints": {
+    "front bottom left": [-11.0, -11.0, 2],
+    "front bottom right": [11.0, -11.0, 2],
+    "back bottom left": [-11.0, 11.0, 2],
+    "back bottom right": [11.0, 11.0, 2],
+    "front top left": [-11.0, -11.0, 24],
+    "front top right": [11.0, -11.0, 24],
+    "back top left": [-11.0, 11.0, 24],
+    "back top right": [11.0, 11.0, 24]
+  },
+  "bubbles": [
+    { "name": "red 1", "from": "front bottom left", "to": "front bottom right", "cm": 22, "balloon": 1 },
+    { "name": "red 2", "from": "front bottom right", "to": "back bottom right", "cm": 22, "balloon": 1 },
+    { "name": "red 3", "from": "back bottom right", "to": "back top right", "cm": 22, "balloon": 1 },
+    { "name": "yellow 1", "from": "back bottom left", "to": "front bottom left", "cm": 22, "balloon": 2 },
+    { "name": "yellow 2", "from": "front bottom left", "to": "front top left", "cm": 22, "balloon": 2 },
+    { "name": "yellow 3", "from": "front top left", "to": "front top right", "cm": 22, "balloon": 2 },
+    { "name": "green 1", "from": "front bottom right", "to": "front top right", "cm": 22, "balloon": 3 },
+    { "name": "green 2", "from": "front top right", "to": "back top right", "cm": 22, "balloon": 3 },
+    { "name": "green 3", "from": "back top right", "to": "back top left", "cm": 22, "balloon": 3 },
+    { "name": "blue 1", "from": "back bottom right", "to": "back bottom left", "cm": 22, "balloon": 4 },
+    { "name": "blue 2", "from": "back bottom left", "to": "back top left", "cm": 22, "balloon": 4 },
+    { "name": "blue 3", "from": "back top left", "to": "front top left", "cm": 22, "balloon": 4 }
+  ],
+  "view": [-0.55, -1, 0.5]
+}
