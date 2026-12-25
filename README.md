@@ -2,6 +2,8 @@
 
 **Ask any AI for a balloon animal, and get the twists in order.**
 
+**[Open onetwist](https://ravistakumar.github.io/onetwist/)** on your phone or computer. Nothing to install, no account.
+
 ![A long red balloon twists itself into a dog, one bubble at a time, until somebody pokes it too hard](docs/demo.gif)
 
 You have a bag of long balloons, a pump and a party on Saturday. Say which animal you want. Your AI designs it. onetwist finds the order of the twists, works out how far to pump, and shows every step in 3D, one big button at a time.
@@ -10,10 +12,12 @@ A sausage dog that never ends. A snail that is running late. Your cat, but purpl
 
 ## Make one
 
-1. Open [`onetwist.html`](onetwist.html) here on GitHub, press the download button at the top right of the file, and open the saved file in your browser. It is the whole app, and it works offline.
+1. [Open onetwist](https://ravistakumar.github.io/onetwist/).
 2. Say what it should be and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
 3. Paste the answer back. The balloon twists itself, so you can see how it goes.
 4. Press **Twist it** and follow along, or print the step card. The card has a paper ruler to measure the bubbles.
+
+The whole app is one file, so you can also keep it: open [`onetwist.html`](onetwist.html) here on GitHub, press the download button, and open the saved file. It works offline.
 
 Hands full? Press **Let it run**. It waits while you twist, and reads the steps aloud if your computer has an English voice.
 
