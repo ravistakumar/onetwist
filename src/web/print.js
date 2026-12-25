@@ -1,6 +1,6 @@
 // Fills the page for the printer. All text goes in as text, never as HTML.
 import { sketch } from "../core/paint.js";
-import { panels, marks, rulers, tooLong, letters, where, crowded, RULER } from "../core/card.js";
+import { panels, marks, rulers, tooLong, letters, where, crowded, names, ROWS, RULER } from "../core/card.js";
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, text, kids = []) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kids); return e; };
 const svg = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text !== undefined) e.textContent = text; return e; };
@@ -12,11 +12,8 @@ function picture({ width, height, data, to }, tags = []) {
 }
 function ruler(fig) {
   const s = svg("svg", { viewBox: "0 0 190 22", fill: "#000", "font-family": "Arial, sans-serif" }); s.append(svg("rect", { x: 1, y: 1, width: 188, height: 20, fill: "none", stroke: "#000", "stroke-width": 0.3, "stroke-dasharray": "2 1.4" }));
-  for (let i = 0; i <= RULER * 2; i++) { const x = 3 + i * 5, whole = i % 2 === 0; s.append(svg("path", { d: `M${x} 21v${whole ? -5.5 : -3}`, stroke: "#000", "stroke-width": whole ? 0.4 : 0.25 })); if (whole) s.append(svg("text", { x, y: 14.4, "font-size": 3.4, "font-weight": 700, "text-anchor": "middle" }, i / 2)); }
-  const rows = [[], []]; for (const m of marks(fig).reverse()) { // from the right, so that no arrow runs through a name
-    const x = 3 + m.cm * 10, w = m.text.length * 1.35 + 2, flip = x + w > 187, a = flip ? x - w : x - 1, b = flip ? x + 1 : x + w, free = (lines) => rows.findIndex((l) => l.every(([p, q, line]) => (line && !lines) || b < p || a > q)); let r = free(true); if (r < 0) r = free(false); if (r < 0) continue; rows[r].push([a, b]); if (!r) rows[1].push([x - 0.3, x + 0.3, true]);
-    s.append(svg("path", { d: `M${x} 11.3v${r ? -3.8 : -7.4}`, stroke: "#000", "stroke-width": 0.35 }), svg("path", { d: `M${x - 1} 9.9l1 1.5 1-1.5z` }), svg("text", { x: flip ? x - 0.8 : x + 0.8, y: r ? 9.2 : 5.4, "font-size": 2.7, "text-anchor": flip ? "end" : "start", "paint-order": "stroke", stroke: "#fff", "stroke-width": 0.9 }, m.text));
-  }
+  for (let i = 0; i <= RULER * 2; i++) { const x = 3 + i * 5, whole = i % 2 === 0; s.append(svg("path", { d: `M${x} 21v${whole ? -5.5 : -3}`, stroke: "#000", "stroke-width": whole ? 0.4 : 0.25 })); if (whole) s.append(svg("text", { x, y: 14.9, "font-size": 3.4, "font-weight": 700, "text-anchor": "middle" }, i / 2)); }
+  for (const m of names(marks(fig))) { const y = ROWS[m.row]; s.append(svg("path", { d: `M${m.x} 11.3V${y - 2.2}`, stroke: "#000", "stroke-width": 0.35 }), svg("path", { d: `M${m.x - 0.8} 10.5l.8 1.2.8-1.2z` }), svg("text", { x: m.flip ? m.x - 0.8 : m.x + 0.8, y, "font-size": 2.7, "text-anchor": m.flip ? "end" : "start" }, m.text)); }
   return s;
 }
 // How to hold and lock, drawn once on every card. Each drawing is 60 x 20 mm.

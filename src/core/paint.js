@@ -33,19 +33,20 @@ function raster(mesh, cam, W, H) {
 }
 const look = (fig, pose, face) => { const tubes = dress(fig, pose), mesh = new Mesh(3500 + tubes.length * 2600, 32), spans = build(mesh, fig, tubes, pose, { face }), near = balls(tubes); return { tubes, mesh, spans, near }; };
 
-// A glossy picture. Returns { width, height, data } with 3 bytes for each dot.
-export function photo(fig, { width = 640, height = 640, pose = fig.final, face = true, floor = "#ffd76a", sharp = 2, view = fig.view } = {}) {
-  const W = width * sharp, H = height * sharp, { mesh, spans, near } = look(fig, pose, face), base = linear(floor), m = Math.round(W * 0.08), cam = camera(view, near, W, H, [m, m, W - m, H - m * 1.2]);
+// A glossy picture. Returns { width, height, data, solid }: 3 bytes for each dot, and how much of the dot is balloon, 0 to 1.
+// box: where in the picture the balloon has to fit. crop: which balls count for that.
+export function photo(fig, { width = 640, height = 640, pose = fig.final, face = true, floor = "#ffd76a", sharp = 2, view = fig.view, box = null, crop = null } = {}) {
+  const W = width * sharp, H = height * sharp, { mesh, spans, near } = look(fig, pose, face), base = linear(floor), m = Math.round(W * 0.08), seen = crop ? near.filter(crop) : near, cam = camera(view, seen.length ? seen : near, W, H, box ? box.map((v) => v * sharp) : [m, m, W - m, H - m * 1.2], 2.6, crop ? 20 : 0), solid = new Float32Array(width * height);
   for (const [a, b, k] of spans) occlude(mesh, a, b, near, k);
   const g = raster(mesh, cam, W, H), reach = Math.max(20, ...near.map((b) => Math.hypot(b.c[0], b.c[1]) + b.c[2] * 0.35 + 12)), dark = shadow(near, reach), out = new Uint8Array(width * height * 3), acc = new Float32Array(width * height * 3), at = (arr, t, wb, wc, n) => { const a = mesh.idx[t], b = mesh.idx[t + 1], c = mesh.idx[t + 2], wa = 1 - wb - wc, o = []; for (let i = 0; i < n; i++) o.push(arr[a * n + i] * wa + arr[b * n + i] * wb + arr[c * n + i] * wc); return o; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = y * W + x, ray = V.unit(V.sub(V.add(V.mul(cam.right, (x + 0.5 - cam.cx) / cam.f), cam.up, (cam.cy - y - 0.5) / cam.f), cam.back)); let c;
     if (g.tri[k] >= 0) { const col = at(mesh.col, g.tri[k], g.ba[k], g.bb[k], 4); let n = V.unit(at(mesh.nor, g.tri[k], g.ba[k], g.bb[k], 3)); const v = V.mul(ray, -1); if (V.dot(n, v) < 0) n = V.unit(V.sub(n, V.mul(v, V.dot(n, v)))); c = skin(n, v, col.slice(0, 3), col[3], at(mesh.ao, g.tri[k], g.ba[k], g.bb[k], 1)[0], base); }
     else { c = base; if (ray[2] < -0.02) { const s = -cam.eye[2] / ray[2], fx = ((cam.eye[0] + ray[0] * s + reach) / (2 * reach)) * SHADOW - 0.5, fy = ((cam.eye[1] + ray[1] * s + reach) / (2 * reach)) * SHADOW - 0.5, i = Math.floor(fx), j = Math.floor(fy); if (i >= 0 && j >= 0 && i < SHADOW - 1 && j < SHADOW - 1) { const u = fx - i, w = fy - j, q = j * SHADOW + i, d = (dark[q] * (1 - u) + dark[q + 1] * u) * (1 - w) + (dark[q + SHADOW] * (1 - u) + dark[q + SHADOW + 1] * u) * w; c = base.map((b, n) => b * (d + (1 - d) * [0.42, 0.16, 0.2][n])); } } }
-    const o = (Math.floor(y / sharp) * width + Math.floor(x / sharp)) * 3; for (let i = 0; i < 3; i++) acc[o + i] += Math.min(1, Math.max(0, c[i])) ** (1 / 2.2);
+    const o = (Math.floor(y / sharp) * width + Math.floor(x / sharp)) * 3; if (g.tri[k] >= 0) solid[o / 3] += 1 / (sharp * sharp); for (let i = 0; i < 3; i++) acc[o + i] += Math.min(1, Math.max(0, c[i])) ** (1 / 2.2);
   }
   for (let i = 0; i < out.length; i++) out[i] = Math.round((acc[i] / (sharp * sharp)) * 255);
-  return { width, height, data: out };
+  return { width, height, data: out, solid };
 }
 
 // A line drawing in black, white and grey for the printed card. fresh: the bubbles to tint, by their place in the order.

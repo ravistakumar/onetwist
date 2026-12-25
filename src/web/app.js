@@ -10,8 +10,9 @@ import { fill } from "./print.js";
 import { sound } from "./sound.js";
 import { EXAMPLES } from "./examples.js";
 
-const $ = (id) => document.getElementById(id), canvas = $("stage"), online = location.protocol.startsWith("http"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, NS = "http://www.w3.org/2000/svg", FLOOR = linear("#ffd76a");
+const $ = (id) => document.getElementById(id); let canvas = $("stage"); const online = location.protocol.startsWith("http"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, NS = "http://www.w3.org/2000/svg", FLOOR = linear("#ffd76a");
 let show = null; try { show = viewer(canvas); } catch (e) { console.error(e); }
+if (!show) { const plain = canvas.cloneNode(); canvas.replaceWith(plain); canvas = plain; } // a canvas that once tried WebGL can't draw anything else
 const flatStage = show ? null : canvas.getContext("2d");
 let fig = null, problems = [], failed = null, link = "", at = 0, mode = "tour", auto = null, tour = 0;
 
@@ -152,16 +153,21 @@ async function open(input, { key = null, shared = false, play = false } = {}) {
   if (play && fig.steps.length && !calm && show) { mode = "tour"; tour = 0; go(0, { loud: false }); } else { finish(); if (!calm && show) { body.dent.forEach((d) => { d[1] = 4; }); } }
   const b = fig.balloons, one = b.length === 1; $("need").textContent = f.works ? `You need ${one ? "one long 260 balloon" : `${b.length} long 260 balloons`}, a pump${recipe.face.length ? ", a marker" : ""} and some patience the first time.${crowded(f) ? " It is easier with two people." : ""}${f.tips.length ? ` ${f.tips.join(" ")}` : ""}` : "First fix the recipe. Then you can print it."; $("print").disabled = $("share").disabled = !f.works; makeLink(); return true;
 }
-function still() { const w = canvas.clientWidth, h = canvas.clientHeight, [x0, y0, x1, y1] = stageBox(), s = Math.round(Math.min(x1 - x0, y1 - y0)), im = photo(fig, { width: s, height: s, sharp: 1, pose: mode === "steps" ? fig.poses[at] : fig.final, face: mode !== "steps" || fig.steps[at].kind === "face" }), out = new ImageData(s, s); for (let i = 0; i < s * s; i++) { for (let c = 0; c < 3; c++) out.data[i * 4 + c] = im.data[i * 3 + c]; out.data[i * 4 + 3] = 255; } canvas.width = w; canvas.height = h; flatStage.putImageData(out, (x0 + x1 - s) / 2, y0); }
+function still() { // one picture for each step. The wall is see-through, so that the picture has no visible edge
+  const w = canvas.clientWidth, h = canvas.clientHeight, steps = mode === "steps", s = fig.steps[at], wall = [255, 215, 106];
+  const im = photo(fig, { width: w, height: h, sharp: 1, floor: "#ffd76a", pose: steps ? fig.poses[at] : fig.final, face: !steps || s.kind === "face", box: stageBox(), crop: steps && s.kind !== "face" && s.kind !== "pump" ? (b) => b.k <= s.at : null }), out = new ImageData(w, h);
+  for (let i = 0; i < w * h; i++) { const p = [0, 1, 2].map((c) => im.data[i * 3 + c]), a = Math.max(im.solid[i], ...p.map((v, c) => (wall[c] - v) / wall[c])); if (a > 0.01) { p.forEach((v, c) => { out.data[i * 4 + c] = (v - (1 - a) * wall[c]) / a; }); out.data[i * 4 + 3] = a * 255; } }
+  canvas.width = w; canvas.height = h; flatStage.putImageData(out, 0, 0);
+}
 
 let last = 0, slow = 0, sharp = 1;
 function tick(now) {
   const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  if (fig && auto) { auto.t += dt; if (window.speechSynthesis?.speaking && (auto.said += dt) < 15) auto.t = Math.min(auto.t, auto.long * 0.35); ring(Math.min(1, auto.t / auto.long)); if (auto.t > auto.long) go(at + 1); }
   if (fig && show && goal && canvas.getBoundingClientRect().bottom > 0) {
     slow += ((dt > 0.03 ? 1 : 0) - slow) * 0.05; if (slow > 0.8 && sharp > 0.7) { sharp *= 0.8; slow = 0.3; } // fewer pixels on a slow computer
     const dpr = Math.min(2, devicePixelRatio || 1) * sharp, w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; lens = null; map(); }
     if (mode === "tour") { tour += dt; const s = fig.steps[at], pause = s.kind === "pump" ? 1.1 : s.spin ? 0.95 : 0.42; if (tour > pause) { tour = 0; if (at === fig.steps.length - 1) finish(); else go(at + 1, { quick: true, loud: false }); } }
-    if (auto) { auto.t += dt; if (window.speechSynthesis?.speaking && (auto.said += dt) < 15) auto.t = Math.min(auto.t, auto.long * 0.35); ring(Math.min(1, auto.t / auto.long)); if (auto.t > auto.long) go(at + 1); }
     live(dt); paint(dt);
   }
   requestAnimationFrame(tick);

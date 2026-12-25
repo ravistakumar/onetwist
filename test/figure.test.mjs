@@ -5,7 +5,7 @@ import { parseRecipe, RecipeError } from "../src/core/recipe.js";
 import { study } from "../src/core/figure.js";
 import { pump } from "../src/core/size.js";
 import { rest } from "../src/core/shape.js";
-import { marks, panels, rulers, RULER } from "../src/core/card.js";
+import { clash, marks, names as tags, panels, rulers, RULER } from "../src/core/card.js";
 import { EXAMPLE } from "../src/core/prompt.js";
 
 const names = fs.readdirSync(new URL("../examples/", import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(new URL(`../examples/${f}`, import.meta.url), "utf8"));
@@ -56,6 +56,13 @@ test("the printed card has every bubble, and the ruler has every length that fit
     assert.deepEqual(marks(f).map((m) => m.cm), [...new Set(f.recipe.bubbles.map((b) => b.cm).filter((x) => x <= RULER))].sort((a, b) => a - b));
   }
   assert.deepEqual([rulers(101), rulers(36), rulers(22), rulers(9.5)], ["5 rulers and 11 cm", "2 rulers", "1 ruler and 4 cm", "9.5 cm"]);
+});
+test("names on the ruler never touch each other or an arrow", () => {
+  const free = (l) => l.every((a, i) => l.every((b, j) => i >= j || !clash(a, b)) && a.from >= 2 && a.to <= 188);
+  for (const [n, f] of Object.entries(figs)) { const l = tags(marks(f)); assert.deepEqual(l.map((t) => t.cm), marks(f).map((m) => m.cm), n); assert.ok(free(l), n); }
+  const at = (x, from, to, row) => ({ x, from, to, row }); // by hand: a low name through a tall arrow, a high name over a short one, and two in one row
+  assert.ok(clash(at(103, 104, 130, 1), at(113, 114, 120, 0))); assert.ok(!clash(at(103, 104, 130, 0), at(113, 114, 120, 1))); assert.ok(clash(at(103, 104, 118, 0), at(116, 117, 124, 0)));
+  assert.ok(free(tags(Array.from({ length: 40 }, (_, i) => ({ cm: 4 + i / 10, text: `a very long name ${i}` })))));
 });
 test("recipes: strange input gets an explanation, never a crash", () => {
   const dog = read("dog.json"), bad = [undefined, null, 7, "", "hello", "[]", "{}", "{".repeat(50000), "[".repeat(50000), { bubbles: "x" }, { ...dog, bubbles: [] }, { ...dog, bubbles: Array(5000).fill(dog.bubbles[0]) }, { ...dog, joints: Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`j${i}`, [0, 0, 0]])) },

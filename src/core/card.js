@@ -47,3 +47,20 @@ export function marks(fig) {
   return [...at].sort((a, b) => a[0] - b[0]).map(([x, names]) => { const l = [...new Set(names.map((n) => n.replace(/\b(left|right)\b ?/gi, "").replace(/ \d+$/, "").trim() || n))], t = l.join(", "); return { cm: x, text: t.length > 24 ? `${t.slice(0, 23)}…` : t }; });
 }
 export const rulers = (n) => { const k = Math.floor(n / RULER), rest = Math.round((n - k * RULER) * 10) / 10; return k ? `${k} ruler${k > 1 ? "s" : ""}${rest ? ` and ${rest} cm` : ""}` : `${rest} cm`; };
+
+// Places the names on the ruler, in mm. A name sits in one of 3 rows, to the right or left of its arrow, and an arrow starts at
+// the height of its name. So a name may pass above the shorter arrows of its neighbours, but never through a taller one.
+export const ROWS = [4.2, 7.3, 10.4];
+export function clash(a, b) { return (a.row === b.row && a.from < b.to && b.from < a.to) || (b.row <= a.row && b.x > a.from - 0.5 && b.x < a.to + 0.5) || (a.row <= b.row && a.x > b.from - 0.5 && a.x < b.to + 0.5); }
+export function names(list) {
+  for (const most of [24, 16, 10, 7]) {
+    const tags = list.map((m) => ({ ...m, x: 3 + m.cm * 10, text: m.text.length > most ? `${m.text.slice(0, most - 1).trimEnd()}\u2026` : m.text })), done = []; let tries = 0;
+    const place = (i) => {
+      if (i === tags.length) return true; if (++tries > 4000) return false; const t = tags[i], w = t.text.length * 1.45 + 0.6;
+      for (const flip of [false, true]) for (let row = 0; row < ROWS.length; row++) { const n = { ...t, row, flip, from: flip ? t.x - 0.8 - w : t.x + 0.8, to: flip ? t.x - 0.8 : t.x + 0.8 + w }; if (n.from < 2 || n.to > 188 || done.some((d) => clash(n, d))) continue; done.push(n); if (place(i + 1)) return true; done.pop(); }
+      return false;
+    };
+    if (place(0)) return done;
+  }
+  return names(list.filter((_, i) => i % 2 === 0)); // far too many: every second one, the steps have all lengths anyway
+}
