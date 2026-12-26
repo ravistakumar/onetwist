@@ -4,16 +4,25 @@
 
 **[Open onetwist](https://ravistakumar.github.io/onetwist/)** on your phone or computer. Nothing to install, no account.
 
-![A long red balloon twists itself into a dog, one bubble at a time, until somebody pokes it too hard](docs/demo.gif)
+[![Someone types an idea into onetwist, copies it for their AI, and the AI writes a small recipe. They paste the recipe back, and a long purple balloon twists itself into a rabbit. Then the printed sheet slides in.](docs/film.gif)](docs/film.mp4)
+
+<sub>26 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chat is a mock-up, and its answer is [one of the examples](examples/rabbit.json).</sub>
 
 You have a bag of long balloons, a pump and a party on Saturday. Say which animal you want. Your AI designs it. onetwist finds the order of the twists, works out how far to pump, and shows every step in 3D, one big button at a time.
 
 A sausage dog that never ends. A snail that is running late. Your cat, but purple.
 
+## Before you start
+
+- **Choking hazard.** Children under 8 can choke or suffocate on balloons that are flat or broken. An adult should be there. Keep flat balloons away from children, and throw broken pieces away at once. This follows the [warning that US law puts on balloons](https://www.cpsc.gov/s3fs-public/5087.pdf).
+- You need long balloons of size **260**, and a pump. Don't use your mouth. Glasses keep a bursting balloon out of your eyes.
+- These balloons are latex. Ask about allergies first.
+- **Nobody has twisted these figures yet.** A computer worked them out. Real balloons differ from bag to bag, so have a few spare ones.
+
 ## Make one
 
 1. [Open onetwist](https://ravistakumar.github.io/onetwist/).
-2. Say what it should be and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
+2. Say what it should be and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
 3. Paste the answer back. The balloon twists itself, so you can see how it goes.
 4. Press **Twist it** and follow along, or print the step card. The card has a paper ruler to measure the bubbles.
 
@@ -23,14 +32,18 @@ Hands full? Press **Let it run**. It waits while you twist, and reads the steps 
 
 onetwist itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
-![The finished balloon dog, with the balloon as a row of ten bubbles below it](docs/page.png)
+![A long red balloon twists itself into a dog, one bubble at a time, until somebody pokes it too hard](docs/demo.gif)
 
-## Before you start
+## How it works
 
-- **Choking hazard.** Children under 8 can choke or suffocate on balloons that are flat or broken. An adult should be there. Keep flat balloons away from children, and throw broken pieces away at once. This follows the [warning that US law puts on balloons](https://www.cpsc.gov/s3fs-public/5087.pdf).
-- You need long balloons of size **260**, and a pump. Don't use your mouth. Glasses keep a bursting balloon out of your eyes.
-- These balloons are latex. Ask about allergies first.
-- **Nobody has twisted these figures yet.** A computer worked them out. Real balloons differ from bag to bag, so have a few spare ones.
+```mermaid
+flowchart TD
+    A[Your idea] --> B[Your AI writes<br/>a small recipe]
+    B --> C[onetwist<br/>finds the order of the twists]
+    C -->|good| D[Follow the steps]
+    C -->|a problem| E[A message to paste<br/>back to your AI]
+    E --> B
+```
 
 ## Let your AI agent do all of it
 
@@ -60,6 +73,9 @@ It writes the page and a preview picture. It exits with 0 when the figure can be
 
 ## What a recipe looks like
 
+<details>
+<summary>See a complete example</summary>
+
 The AI describes the finished figure: the joints, and the bubbles between them, in centimetres. This is a complete one:
 
 ```json
@@ -86,6 +102,8 @@ The AI describes the finished figure: the joints, and the bubbles between them, 
 ```
 
 The full format is in the [guide the AI reads](skills/onetwist/SKILL.md), and there are eight figures to start from in [`examples`](examples).
+
+</details>
 
 ## Good to know
 
