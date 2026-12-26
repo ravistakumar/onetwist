@@ -18,10 +18,10 @@ let show = null; try { show = viewer(canvas); } catch (e) { console.error(e); }
 if (!show) { const plain = canvas.cloneNode(); canvas.replaceWith(plain); canvas = plain; } // a canvas that once tried WebGL can't draw anything else
 const flatStage = show ? null : canvas.getContext("2d");
 let fig = null, problems = [], failed = null, link = "", at = 0, mode = "done", auto = null, key = null, reveal = null; // mode: "reveal", "done", "steps" or "stretch"
-const mine = shelfOf("onetwist"), narrow = () => innerWidth <= 860;
+const mine = shelfOf("onetwist"), narrow = () => innerWidth <= 860, lying = () => matchMedia("(max-height: 540px) and (orientation: landscape)").matches; // a phone on its side: balloon on the left, words on the right
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
-const chatter = () => typeof failed === "string" && !failed.includes("{"); // ordinary chat text, not a recipe
+const chatter = () => typeof failed === "string" && !/\{\s*["\u201c\u201d]/.test(failed); // ordinary chat text, not a recipe
 function trouble(title, list, { fixable = true } = {}) { problems = list; $("fix").textContent = chatter() ? "Copy my request again" : "Copy a fix request"; $("trouble").querySelector("p").textContent = chatter() ? "Copy your AI's whole answer, with the part between { and }. No such part? Ask again." : "Your AI can fix this. Copy the request and paste it into the same chat."; $("trouble").querySelector("details").hidden = chatter(); $("fix").hidden = $("trouble").querySelector("p").hidden = !fixable; $("trouble").querySelector("details").open = !fixable || list.length === 1 && list[0].length < 130; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title; $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p }))); }
 
 // ---- The live balloon. Every point is pulled towards the pose of the current step by a soft spring, so it wobbles.
@@ -68,7 +68,7 @@ function burst(k) {
   for (const b of near) if (tubes[b.k]?.n === n && body.shown[tubes[b.k].k]) for (let i = 0; i < 4; i++) { const d = V.unit([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.35]); shards.push({ p: V.add(b.c, d, b.r), v: V.mul(d, 25 + Math.random() * 55), a: Math.random() * 6, w: 6 + Math.random() * 14, axis: V.unit([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5]), size: 0.6 + Math.random() * 1.3, life: 1.6 + Math.random() * 0.8, color }); }
   air[n] = 0; toast("Pop! Real pieces go in the bin at once."); setTimeout(() => { gone = false; sound.pump(3); }, calm ? 300 : 1500);
 }
-const stageBox = () => { const W = canvas.clientWidth, H = canvas.clientHeight, dock = $("dock").offsetHeight, own = mode === "stretch"; return narrow() ? [20, own ? 74 : 184, W - 20, H - dock - (own ? 20 : 34)] : [Math.max(40, W * 0.12), 104, W - Math.max(120, W * 0.12), H - dock - (own ? 50 : 74)]; };
+const stageBox = () => { const W = canvas.clientWidth, H = canvas.clientHeight, dock = $("dock").offsetHeight, own = mode === "stretch"; if (lying()) return [18, 78, W / 2 - 14, H - (own ? 18 : 84)]; return narrow() ? [20, own ? 74 : 184, W - 20, H - dock - (own ? 20 : 34)] : [Math.max(40, W * 0.12), 104, W - Math.max(120, W * 0.12), H - dock - (own ? 50 : 74)]; };
 // Nothing may stick out of the box, also not a tall balloon that leans towards you.
 const flatten = (cam, p, r) => { const d = V.sub(p, cam.eye), w = Math.max(1, -V.dot(d, cam.back)); return [cam.cx + (V.dot(d, cam.right) / w) * cam.f, cam.cy - (V.dot(d, cam.up) / w) * cam.f, (r * cam.f) / w, w]; };
 function fit(cam, spots, [x0, y0, x1, y1]) {
@@ -87,9 +87,9 @@ function look(dt) {
   // Glide: the middle and the distance move softly, the direction follows your hand.
   const far = V.dot(V.sub(cam.eye, spots[0]?.c ?? [0, 0, 8]), cam.back), mid = V.add(cam.eye, cam.back, -far); if (!lens) lens = { mid, far }; const g = calm ? 1 : 1 - Math.exp(-dt * 5); lens.mid = mix(lens.mid, mid, g); lens.far += (far - lens.far) * g; cam.eye = V.add(lens.mid, cam.back, lens.far);
   // The rest of the balloon runs out of the picture. Move everything down a little if it would cover the name of the page.
-  let low = 0, high = Infinity; const down = (p, r) => flatten(cam, p, r), edge = (innerWidth > 860 ? 600 : W) * dpr;
+  let low = 0, high = Infinity; const down = (p, r) => flatten(cam, p, r), edge = (lying() ? W / dpr / 2 : innerWidth > 860 ? 600 : W) * dpr;
   if (!whole) { for (const s of spots) { const [, y, r] = down(s.c, s.r); low = Math.max(low, y + r); } for (const t of tubes) if (body.shown[t.k]) for (let j = 1; j < t.p.length; j++) for (const u of [0, 0.5, 1]) { const [x, y, r] = down(mix(t.p[j - 1], t.p[j], u), t.full); if (x > 0 && x < edge) high = Math.min(high, y - r); } }
-  const top = (innerWidth > 860 ? 92 : 172) * dpr, want = whole ? 0 : Math.max(0, Math.min(top - high, H - $("dock").offsetHeight * dpr - (innerWidth > 860 ? 44 : 24) * dpr - low)); lens.down = (lens.down ?? 0) + (want - (lens.down ?? 0)) * g; cam.cy += lens.down; return cam;
+  const top = (lying() ? 70 : innerWidth > 860 ? 92 : 172) * dpr, want = whole ? 0 : Math.max(0, Math.min(top - high, H - (lying() ? 40 : $("dock").offsetHeight) * dpr - (innerWidth > 860 ? 44 : 24) * dpr - low)); lens.down = (lens.down ?? 0) + (want - (lens.down ?? 0)) * g; cam.cy += lens.down; return cam;
 }
 let cam = null;
 function paint(dt) {

@@ -24,7 +24,7 @@ A sausage dog that never ends. A snail that is running late. Your cat, but purpl
 1. [Open onetwist](https://ravistakumar.github.io/onetwist/).
 2. Press **Make your own**, pick a color and stretch the neck, legs, body and tail. Then press **Pump it up!** No AI needed.
 3. Or say what it should be and press **ChatGPT**, **Claude** or **Gemini**. That copies your request and opens the chat. Paste it there and send it. The answer looks like code. That is right: copy all of it, come back and press **Paste the answer**. The balloon twists itself, so you can see how it goes.
-4. Press **Show me how** and follow along, one **Twist it** at a time, or print the step card. The card has a paper ruler to measure the bubbles.
+4. Press **Show me how** and follow along, one **Next** at a time, or print the step card. The card has a paper ruler to measure the bubbles.
 
 The whole app is one file, so you can also keep it: open [`onetwist.html`](onetwist.html) here on GitHub, press the download button, and open the saved file. It works offline.
 
