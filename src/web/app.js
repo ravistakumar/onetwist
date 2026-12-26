@@ -202,7 +202,7 @@ $("fix").onclick = () => travel.leave(chatter() ? request() : fixPrompt(problems
 const toTop = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 let typing;
 async function readAnswer() {
-  if (!$("answer").value.trim()) { failed = null; trouble("", []); return; }
+  if (!$("answer").value.trim()) { failed = null; trouble("", []); return; } if (travel.own($("answer").value)) return;
   if (await open($("answer").value, { play: true })) { history.replaceState(null, "", location.pathname + location.search); travel.home(); if (fig.works) { keepIt(); toTop(); } }
 }
 $("answer").addEventListener("paste", () => setTimeout(readAnswer));
