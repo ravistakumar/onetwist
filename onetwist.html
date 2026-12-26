@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="home" content="https://ravistakumar.github.io/onetwist/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>onetwist: balloon animals, twist by twist</title>
 <meta name="description" content="Ask any AI for a balloon animal, and get the twists in order. Twist along step by step, or print the card. Free.">
@@ -181,7 +182,7 @@ function readJson(input) {
   for (const t of tries) for (const fix of [(x) => x, (x) => x.replace(/[\u201c\u201d]/g, '"').replace(/,(\s*[}\]])/g, "$1")]) {
     try { const v = JSON.parse(fix(t.trim())); if (v && typeof v === "object") return v; } catch { /* try the next one */ }
   }
-  throw new RecipeError([/\{\s*["\u201c\u201d]/.test(text) ? "The answer is cut off or has a typing mistake in it. Ask your AI to send the whole recipe again as one JSON code block." : "There is no balloon in this text. Copy your AI's whole answer, with the part between { and }."]);
+  throw new RecipeError([/\{\s*["\u201c\u201d]/.test(text) ? "The answer is cut off or has a typing mistake in it. Ask your AI to send the whole recipe again as one JSON code block." : "There is no balloon in this text. If your AI asked you something, answer it there first. Then copy its whole answer, with the part between { and }."]);
 }
 const text = (v, max) => (typeof v === "string" || typeof v === "number" ? String(v).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "");
 
@@ -1169,12 +1170,14 @@ const m15 = await (async () => {
 const $ = (id) => document.getElementById(id);
 const bare = (t) => String(t).replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, "");
 const flat = (t) => String(t).replace(/\s+/g, " ").trim();
+let place = ""; // where a friend finds this page
 function shelfOf(app) {
+  const home = document.querySelector("meta[name=home]")?.content; place = home ? `Open ${home}` : `Open ${app}.html in a browser (ask me for the file if you don't have it)`;
   let told = null; const name = `${app}:mine`, get = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the visitor's browser keeps nothing */ } };
   const list = () => { const l = get(name, []); return Array.isArray(l) ? l.filter((r) => r && typeof r === "object") : []; };
   return {
     list, keep(r) { const s = JSON.stringify(r); set(name, [r, ...list().filter((o) => JSON.stringify(o) !== s)].slice(0, 12)); },
-    clear() { for (const k of ["mine", "wish", "away", "sent"]) set(`${app}:${k}`, null); },
+    clear() { told = null; for (const k of ["mine", "wish", "away", "sent"]) set(`${app}:${k}`, null); },
     get wish() { const w = get(`${app}:wish`, ""); return typeof w === "string" ? w.slice(0, 600) : ""; }, set wish(v) { set(`${app}:wish`, v || null); },
     // How the last request starts, how long it is and how the example in it ends, so that it is never mistaken for the answer, even after a refresh.
     set sent(t) { const b = bare(t); told = { start: flat(t).slice(0, 60), size: flat(t).length, end: b.slice(0, b.lastIndexOf("}") + 1).slice(-80) }; set(`${app}:sent`, told); },
@@ -1235,7 +1238,8 @@ for (const b of [$("share")]) if (b && phone() && /^Copy (a|the) link$/.test(b.t
 // The phone's own share menu where there is one, and a copied link everywhere else.
 async function send({ title, url, text, copied, say }) {
   if (url && phone()) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
-  say((await copyNow(url || text)) ? copied : "Your browser didn't allow copying.");
+  // Without a link, say what this is and where it goes. The page finds its recipe in the middle of any text.
+  say((await copyNow(url || `${title}\n${place}, then paste this whole message into step 2.\n\n${text}`)) ? copied : "Your browser didn't allow copying.");
 }
 
 return { shelfOf, copyNow, chatTrip, send };
@@ -1278,7 +1282,7 @@ const mine = shelfOf("onetwist"), narrow = () => innerWidth <= 860, lying = () =
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
 const chatter = () => typeof failed === "string" && !/\{\s*["\u201c\u201d]/.test(failed); // ordinary chat text, not a recipe
-function trouble(title, list, { fixable = true } = {}) { problems = list; $("fix").textContent = chatter() ? "Copy my request again" : "Copy a fix request"; $("trouble").querySelector("p").textContent = chatter() ? "Copy your AI's whole answer, with the part between { and }. No such part? Ask again." : "Your AI can fix this. Copy the request and paste it into the same chat."; $("trouble").querySelector("details").hidden = chatter(); $("fix").hidden = $("trouble").querySelector("p").hidden = !fixable; $("trouble").querySelector("details").open = !fixable || list.length === 1 && list[0].length < 130; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title; $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p }))); }
+function trouble(title, list, { fixable = true } = {}) { $("print").textContent = list.length && failed && fig?.recipe.name ? `Print “${fig?.recipe.name}” instead` : "Print the step card"; problems = list; $("fix").textContent = chatter() ? "Copy my request again" : "Copy a fix request"; $("trouble").querySelector("p").textContent = chatter() ? "Copy your AI's whole answer, with the part between { and }. Did it ask you something? Answer it there first." : "Your AI can fix this. Copy the request and paste it into the same chat."; $("trouble").querySelector("details").hidden = chatter(); $("fix").hidden = $("trouble").querySelector("p").hidden = !fixable; $("trouble").querySelector("details").open = !fixable || list.length === 1 && list[0].length < 130; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title; $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p }))); }
 
 // ---- The live balloon. Every point is pulled towards the pose of the current step by a soft spring, so it wobbles.
 const mesh = new Mesh(60000, 28); let goal = null, from = null, body = null, clock = 0, long = 1, spin = null, shards = [], stress = 0, press = null, gone = false, air = [], face = 0, turn = { yaw: 0, tilt: 0 }, lens = null, spans = [], near = [], dark = null, tubes = [], lazy = 0;
@@ -1465,7 +1469,7 @@ $("answer").addEventListener("paste", () => setTimeout(readAnswer));
 $("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
 const ICON = (d) => `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="${d}"/></svg>`, ON = ICON("M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"), OFF = ICON("m17 9 5 6m0-6-5 6"); $("sound").innerHTML = ON;
 $("sound").onclick = () => { const m = !sound.isMuted(); sound.wake(); sound.mute(m); if (m && window.speechSynthesis) speechSynthesis.cancel(); $("sound").innerHTML = m ? OFF : ON; $("sound").setAttribute("aria-label", m ? "Turn the sound on" : "Turn the sound off"); if (!m) sound.boing(); };
-$("print").onclick = async () => { if (!fig?.works) return; $("print").disabled = true; $("print").textContent = "Drawing the steps"; await rest(); await rest(); try { await fill($("paper"), fig); print(); } finally { $("print").disabled = false; $("print").textContent = "Print the step card"; } };
+$("print").onclick = async () => { if (!fig?.works) return; const says = $("print").textContent; $("print").disabled = true; $("print").textContent = "Drawing the steps"; await rest(); await rest(); try { await fill($("paper"), fig); print(); } finally { $("print").disabled = false; $("print").textContent = says; } };
 
 // A link holds the whole recipe after the #, which browsers never send to a server.
 const squeeze = async (stream, bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -1505,7 +1509,7 @@ function chips() {
   $("shelf").replaceChildren(...own, ...Object.entries(EXAMPLES).map(([k, r]) => chip(k, r))); for (const b of $("shelf").children) b.setAttribute("aria-current", String(b.dataset.key === key)); portraits();
 }
 function keepIt() { mine.keep(fig.recipe); key = "mine0"; chips(); $("shelf").scrollTo(0, 0); }
-$("forget").onclick = () => { mine.clear(); $("wish").value = ""; travel.home(); if (key?.startsWith("mine")) key = null; chips(); toast("Forgotten. Nothing of yours is kept here now."); };
+$("forget").onclick = () => { mine.clear(); $("wish").value = ""; travel.home(); if (key?.startsWith("mine")) key = null; chips(); $("answer").value = ""; failed = null; trouble("", []); if (!(key in EXAMPLES)) document.querySelector("#shelf [data-key]").click(); /* yours leaves the screen too */ toast("Forgotten. Nothing of yours is kept here now."); };
 $("wish").addEventListener("input", () => { if ($("wish").value) $("forget").hidden = false; });
 
 // ---- Your own animal, with four sliders and a colour. It goes through the same checks as a recipe from an AI.

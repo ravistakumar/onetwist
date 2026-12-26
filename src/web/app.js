@@ -22,7 +22,7 @@ const mine = shelfOf("onetwist"), narrow = () => innerWidth <= 860, lying = () =
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
 const chatter = () => typeof failed === "string" && !/\{\s*["\u201c\u201d]/.test(failed); // ordinary chat text, not a recipe
-function trouble(title, list, { fixable = true } = {}) { problems = list; $("fix").textContent = chatter() ? "Copy my request again" : "Copy a fix request"; $("trouble").querySelector("p").textContent = chatter() ? "Copy your AI's whole answer, with the part between { and }. No such part? Ask again." : "Your AI can fix this. Copy the request and paste it into the same chat."; $("trouble").querySelector("details").hidden = chatter(); $("fix").hidden = $("trouble").querySelector("p").hidden = !fixable; $("trouble").querySelector("details").open = !fixable || list.length === 1 && list[0].length < 130; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title; $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p }))); }
+function trouble(title, list, { fixable = true } = {}) { $("print").textContent = list.length && failed && fig?.recipe.name ? `Print “${fig?.recipe.name}” instead` : "Print the step card"; problems = list; $("fix").textContent = chatter() ? "Copy my request again" : "Copy a fix request"; $("trouble").querySelector("p").textContent = chatter() ? "Copy your AI's whole answer, with the part between { and }. Did it ask you something? Answer it there first." : "Your AI can fix this. Copy the request and paste it into the same chat."; $("trouble").querySelector("details").hidden = chatter(); $("fix").hidden = $("trouble").querySelector("p").hidden = !fixable; $("trouble").querySelector("details").open = !fixable || list.length === 1 && list[0].length < 130; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title; $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p }))); }
 
 // ---- The live balloon. Every point is pulled towards the pose of the current step by a soft spring, so it wobbles.
 const mesh = new Mesh(60000, 28); let goal = null, from = null, body = null, clock = 0, long = 1, spin = null, shards = [], stress = 0, press = null, gone = false, air = [], face = 0, turn = { yaw: 0, tilt: 0 }, lens = null, spans = [], near = [], dark = null, tubes = [], lazy = 0;
@@ -209,7 +209,7 @@ $("answer").addEventListener("paste", () => setTimeout(readAnswer));
 $("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
 const ICON = (d) => `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="${d}"/></svg>`, ON = ICON("M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"), OFF = ICON("m17 9 5 6m0-6-5 6"); $("sound").innerHTML = ON;
 $("sound").onclick = () => { const m = !sound.isMuted(); sound.wake(); sound.mute(m); if (m && window.speechSynthesis) speechSynthesis.cancel(); $("sound").innerHTML = m ? OFF : ON; $("sound").setAttribute("aria-label", m ? "Turn the sound on" : "Turn the sound off"); if (!m) sound.boing(); };
-$("print").onclick = async () => { if (!fig?.works) return; $("print").disabled = true; $("print").textContent = "Drawing the steps"; await rest(); await rest(); try { await fill($("paper"), fig); print(); } finally { $("print").disabled = false; $("print").textContent = "Print the step card"; } };
+$("print").onclick = async () => { if (!fig?.works) return; const says = $("print").textContent; $("print").disabled = true; $("print").textContent = "Drawing the steps"; await rest(); await rest(); try { await fill($("paper"), fig); print(); } finally { $("print").disabled = false; $("print").textContent = says; } };
 
 // A link holds the whole recipe after the #, which browsers never send to a server.
 const squeeze = async (stream, bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
@@ -249,7 +249,7 @@ function chips() {
   $("shelf").replaceChildren(...own, ...Object.entries(EXAMPLES).map(([k, r]) => chip(k, r))); for (const b of $("shelf").children) b.setAttribute("aria-current", String(b.dataset.key === key)); portraits();
 }
 function keepIt() { mine.keep(fig.recipe); key = "mine0"; chips(); $("shelf").scrollTo(0, 0); }
-$("forget").onclick = () => { mine.clear(); $("wish").value = ""; travel.home(); if (key?.startsWith("mine")) key = null; chips(); toast("Forgotten. Nothing of yours is kept here now."); };
+$("forget").onclick = () => { mine.clear(); $("wish").value = ""; travel.home(); if (key?.startsWith("mine")) key = null; chips(); $("answer").value = ""; failed = null; trouble("", []); if (!(key in EXAMPLES)) document.querySelector("#shelf [data-key]").click(); /* yours leaves the screen too */ toast("Forgotten. Nothing of yours is kept here now."); };
 $("wish").addEventListener("input", () => { if ($("wish").value) $("forget").hidden = false; });
 
 // ---- Your own animal, with four sliders and a colour. It goes through the same checks as a recipe from an AI.
