@@ -10,7 +10,7 @@ import { fill } from "./print.js";
 import { sound } from "./sound.js";
 import { PARTS, USUAL, animal, stretch } from "../core/stretch.js";
 import { unroll } from "../core/unroll.js";
-import { send, shelfOf, trip } from "./trip.js";
+import { send, shelfOf, chatTrip } from "./trip.js";
 import { EXAMPLES } from "./examples.js";
 
 const $ = (id) => document.getElementById(id); let canvas = $("stage"); const online = location.protocol.startsWith("http"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches, NS = "http://www.w3.org/2000/svg", FLOOR = linear("#ffd76a");
@@ -197,13 +197,13 @@ const kind = () => document.querySelector("[name=mode]:checked").value, hints = 
 document.querySelectorAll("[name=mode]").forEach((r) => (r.onchange = () => { $("wish").placeholder = hints[kind()]; })); $("wish").placeholder = hints.new;
 $("mine").onclick = () => $("make").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 const request = () => (kind() === "change" && fig ? changePrompt($("wish").value, fig.recipe) : chatPrompt($("wish").value));
-const travel = trip({ shelf: mine, say: toast, request, answer: async (t) => { $("answer").value = t; await readAnswer(); if (problems.length) $("trouble").scrollIntoView({ block: "center" }); } });
+const travel = chatTrip({ shelf: mine, say: toast, request, answer: async (t) => { $("answer").value = t; await readAnswer(); if (problems.length) $("trouble").scrollIntoView({ block: "center" }); } });
 $("fix").onclick = () => travel.leave(chatter() ? request() : fixPrompt(problems, failed ?? fig.recipe));
 const toTop = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 let typing;
 async function readAnswer() {
   if (!$("answer").value.trim()) { failed = null; trouble("", []); return; } if (travel.own($("answer").value)) return;
-  if (await open($("answer").value, { play: true })) { history.replaceState(null, "", location.pathname + location.search); travel.home(); if (fig.works) { keepIt(); toTop(); } }
+  if (await open($("answer").value, { play: true })) { history.replaceState(null, "", location.pathname + location.search); travel.home(!problems.length); if (fig.works) { keepIt(); toTop(); } }
 }
 $("answer").addEventListener("paste", () => setTimeout(readAnswer));
 $("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
