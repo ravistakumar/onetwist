@@ -10,6 +10,6 @@
   "files": ["bin", "src", "examples", "skills", "onetwist.html"],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/path.test.mjs test/figure.test.mjs test/tools.test.mjs"
+    "test": "node --test test/path.test.mjs test/figure.test.mjs test/stretch.test.mjs test/tools.test.mjs"
   }
 }

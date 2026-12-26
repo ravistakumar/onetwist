@@ -1,6 +1,6 @@
 # onetwist
 
-**Ask any AI for a balloon animal, and get the twists in order.**
+**Stretch a balloon animal or ask any AI for one, and get the twists in order.**
 
 **[Open onetwist](https://ravistakumar.github.io/onetwist/)** on your phone or computer. Nothing to install, no account.
 
@@ -22,15 +22,15 @@ A sausage dog that never ends. A snail that is running late. Your cat, but purpl
 ## Make one
 
 1. [Open onetwist](https://ravistakumar.github.io/onetwist/).
-2. Say what it should be and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
-3. Paste the answer back. The balloon twists itself, so you can see how it goes.
+2. Press **Make your own**, pick a color and stretch the neck, legs, body and tail. Then press **Pump it up!** No AI needed.
+3. Or say what it should be and press **ChatGPT**, **Claude** or **Gemini**. That copies your request and opens the chat. Paste it there and send it. The answer looks like code. That is right: copy all of it, come back and press **Paste it**. The balloon twists itself, so you can see how it goes.
 4. Press **Twist it** and follow along, or print the step card. The card has a paper ruler to measure the bubbles.
 
 The whole app is one file, so you can also keep it: open [`onetwist.html`](onetwist.html) here on GitHub, press the download button, and open the saved file. It works offline.
 
 Hands full? Press **Let it run**. It waits while you twist, and reads the steps aloud if your computer has an English voice.
 
-onetwist itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
+onetwist itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into. Your wish and your last 12 balloons are kept in your own browser, and one button forgets them.
 
 ![A long red balloon twists itself into a dog, one bubble at a time, until somebody pokes it too hard](docs/demo.gif)
 
